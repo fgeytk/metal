@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sunset Paradise — WebGPU</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0A0324; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hud {
+    position: fixed; top: 10px; left: 12px;
+    font: 12px/1.4 ui-monospace, monospace; color: rgba(255,255,255,.55);
+    user-select: none; pointer-events: none; white-space: pre;
+  }
+  #err {
+    position: fixed; inset: 0; display: none; place-content: center;
+    font: 14px/1.6 ui-monospace, monospace; color: #FF2D85; padding: 2rem;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="err"></div>
+
+<script type="module">
+// ============================================================================
+// Shader WGSL — même scène que la version Metal (main.swift), portée MSL→WGSL
+// ============================================================================
+const SHADER = `
+struct Uniforms {
+  res  : vec2f,
+  time : f32,
+  pad  : f32,
+};
+@group(0) @binding(0) var<uniform> u : Uniforms;
+
+struct VOut {
+  @builtin(position) pos : vec4f,
+  @location(0) uv : vec2f,
+};
+
+// Triangle plein écran généré depuis l'index de sommet, zéro vertex buffer.
+@vertex fn vmain(@builtin(vertex_index) vid : u32) -> VOut {
+  let p = vec2f(f32((vid << 1u) & 2u), f32(vid & 2u));
+  var o : VOut;
+  o.pos = vec4f(p * 2.0 - 1.0, 0.0, 1.0);
+  o.uv = p; // 0..1, y vers le haut
+  return o;
+}
+
+// ---------- Palette Sunset Paradise : 9 stops, interpolation Hermite ----------
+
+var<private> PAL = array<vec3f, 9>(
+  vec3f(0.04, 0.02, 0.14), // #0A0324 nuit
+  vec3f(0.42, 0.00, 0.88), // #6B00E0 violet profond
+  vec3f(0.00, 0.55, 1.00), // #008CFF bleu piscine
+  vec3f(1.00, 0.38, 0.04), // #FF610A braise
+  vec3f(0.78, 0.95, 0.12), // #C7F21F lime acide
+  vec3f(1.00, 0.18, 0.52), // #FF2D85 rose motel
+  vec3f(0.18, 0.92, 0.40), // #2DEA66 menthe chimique
+  vec3f(0.85, 0.00, 1.00), // #D900FF magenta
+  vec3f(0.04, 0.02, 0.14)  // retour nuit
+);
+
+fn palette(t0 : f32) -> vec3f {
+  let t = fract(t0) * 8.0;
+  let i = i32(t);
+  var f = t - f32(i);
+  f = f * f * (3.0 - 2.0 * f); // Hermite
+  return mix(PAL[i], PAL[i + 1], f);
+}
+
+// ---------- Bruit ----------
+
+fn hash21(p0 : vec2f) -> f32 {
+  var p = fract(p0 * vec2f(123.34, 345.45));
+  p += dot(p, p + 34.345);
+  return fract(p.x * p.y);
+}
+
+fn noise2(p : vec2f) -> f32 {
+  let i = floor(p);
+  var f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  let a = hash21(i);
+  let b = hash21(i + vec2f(1.0, 0.0));
+  let c = hash21(i + vec2f(0.0, 1.0));
+  let d = hash21(i + vec2f(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+fn fbm(p0 : vec2f) -> f32 {
+  var v = 0.0;
+  var a = 0.5;
+  var p = p0;
+  let m = mat2x2f(vec2f(0.8, 0.6), vec2f(-0.6, 0.8));
+  for (var i = 0; i < 5; i++) {
+    v += a * noise2(p);
+    p = m * p * 2.03;
+    a *= 0.5;
+  }
+  return v;
+}
+
+// ---------- Silhouettes : palmiers ----------
+
+fn sdSeg(p : vec2f, a : vec2f, b : vec2f) -> f32 {
+  let pa = p - a;
+  let ba = b - a;
+  let h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+
+fn palmDist(p : vec2f, base : vec2f, h : f32, lean : f32, t : f32) -> f32 {
+  let sway = sin(t * 0.7 + base.x * 11.0) * 0.018;
+  var d = 1e3;
+  // tronc : 4 segments courbés, épaisseur qui s'affine
+  var prev = base;
+  for (var i = 1; i <= 4; i++) {
+    let s = f32(i) * 0.25;
+    let pt = base + vec2f((lean + sway) * s * s, h * s);
+    d = min(d, sdSeg(p, prev, pt) - mix(0.011, 0.0045, s));
+    prev = pt;
+  }
+  let top = prev;
+  // 7 palmes en éventail, qui retombent
+  for (var k = 0; k < 7; k++) {
+    let a0 = mix(-0.25, 3.39, f32(k) / 6.0) + sway * 3.0;
+    var dir = normalize(vec2f(cos(a0), sin(a0) * 0.45 + 0.35));
+    var fp = top;
+    var len = h * 0.36;
+    var w = 0.0075;
+    for (var j = 0; j < 3; j++) {
+      let np = fp + dir * len;
+      d = min(d, sdSeg(p, fp, np) - w);
+      fp = np;
+      dir = normalize(dir + vec2f(0.0, -0.85));
+      len *= 0.75;
+      w *= 0.62;
+    }
+  }
+  return d;
+}
+
+fn treeMask(p : vec2f, t : f32) -> f32 {
+  let d = min(palmDist(p, vec2f(-0.62, -0.10), 0.34,  0.10, t),
+              palmDist(p, vec2f( 0.58, -0.10), 0.26, -0.09, t));
+  return 1.0 - smoothstep(0.0, 0.0035, d);
+}
+
+// ---------- Ciel psyché + soleil ----------
+
+const HORIZON : f32 = -0.08;
+const SUN : vec2f = vec2f(0.16, -0.025);
+
+fn skyAndSun(p : vec2f, t : f32) -> vec3f {
+  // fluide : fbm en domain warping, coloré par la palette
+  let q = p * vec2f(1.0, 1.35);
+  let w1 = fbm(q * 2.3 + vec2f(t * 0.05, -t * 0.015));
+  let w2 = fbm(q * 2.3 + 2.6 * vec2f(w1, w1 * 0.7) - vec2f(t * 0.03, 0.0));
+  let k = w2 * 0.9 + p.y * 0.4 + t * 0.01;
+  var col = palette(k);
+  // la nuit reprend ses droits vers le zénith
+  col = mix(col, PAL[0], smoothstep(0.12, 0.55, p.y) * 0.75);
+
+  // soleil posé sur l'horizon, orange -> rose vers le haut
+  let sd = length(p - SUN);
+  let sunCol = mix(vec3f(1.0, 0.38, 0.04), vec3f(1.0, 0.18, 0.52),
+                   clamp((p.y - SUN.y) * 6.0 + 0.5, 0.0, 1.0));
+  var disc = 1.0 - smoothstep(0.071, 0.075, sd);
+  // stries discrètes sur la moitié basse du disque
+  let cut = 0.5 + 0.5 * sin(p.y * 140.0 - t * 0.8);
+  let cutMask = 1.0 - smoothstep(-0.04, 0.02, p.y - SUN.y);
+  disc *= mix(1.0, smoothstep(0.35, 0.65, cut), cutMask * 0.85);
+  col = mix(col, sunCol * 1.25, disc);
+
+  // bloom chaud
+  let glow = exp(-sd * 7.0) * 0.6 + exp(-sd * 2.5) * 0.30;
+  col += sunCol * glow;
+  return col;
+}
+
+// ---------- Scène ----------
+
+fn sceneColor(uv : vec2f, aspect : f32, t : f32) -> vec3f {
+  let p = vec2f((uv.x - 0.5) * aspect, uv.y - 0.5);
+  var col : vec3f;
+
+  if (p.y > HORIZON) {
+    col = skyAndSun(p, t);
+  } else {
+    // eau / asphalte mouillé : reflet distordu du ciel
+    let depth = HORIZON - p.y;
+    let rip = fbm(vec2f(p.x * 6.0, p.y * 30.0 - t * 0.9)) - 0.5;
+    let rp = vec2f(p.x + rip * 0.15 * depth,
+                   2.0 * HORIZON - p.y + rip * 0.05 * depth);
+    col = skyAndSun(rp, t);
+    col *= mix(0.9, 0.25, smoothstep(0.0, 0.45, depth));
+    col = mix(col, PAL[0], smoothstep(0.0, 0.5, depth) * 0.6);
+    // palmiers reflétés, plus sombres
+    col = mix(col, vec3f(0.02, 0.01, 0.08), treeMask(rp, t) * 0.7);
+    // traînée spéculaire sous le soleil
+    let streak = exp(-abs(p.x - SUN.x) * 9.0) * exp(-depth * 3.5);
+    col += vec3f(1.0, 0.35, 0.15) * streak * (0.45 + 0.5 * rip);
+  }
+
+  // palmiers au premier plan
+  col = mix(col, vec3f(0.016, 0.008, 0.06), treeMask(p, t));
+  return col;
+}
+
+// ---------- Post : lens + film ----------
+
+@fragment fn fmain(v : VOut) -> @location(0) vec4f {
+  let t = u.time;
+  let aspect = u.res.x / u.res.y;
+  let pc = v.uv - 0.5;
+
+  // aberration chromatique, plus forte sur les bords
+  let ab = 0.0035 * (0.3 + dot(pc, pc) * 4.0);
+  let dir = pc * ab;
+  var col : vec3f;
+  col.r = sceneColor(v.uv - dir, aspect, t).r;
+  col.g = sceneColor(v.uv,       aspect, t).g;
+  col.b = sceneColor(v.uv + dir, aspect, t).b;
+
+  // flicker d'exposition très léger
+  col *= 1.0 + (noise2(vec2f(t * 7.0, 3.7)) - 0.5) * 0.05;
+
+  // courbe filmique douce
+  col = 1.0 - exp(-col * 1.6);
+
+  // vignette
+  let vig = 1.0 - smoothstep(0.35, 0.95, length(pc * vec2f(1.0, 1.15))) * 0.55;
+  col *= vig;
+
+  // grain analogique, plus présent dans les ombres
+  let g = hash21(v.pos.xy + vec2f(fract(t * 13.7) * 791.0, fract(t * 7.3) * 913.0)) - 0.5;
+  let luma = dot(col, vec3f(0.299, 0.587, 0.114));
+  col += g * 0.055 * (0.35 + 0.65 * (1.0 - luma));
+
+  col = pow(max(col, vec3f(0.0)), vec3f(0.95));
+  return vec4f(col, 1.0);
+}
+`;
+
+// ============================================================================
+// Hôte WebGPU — l'équivalent de tout le code AppKit/MetalKit de main.swift
+// ============================================================================
+
+const canvas = document.getElementById('c');
+const hud = document.getElementById('hud');
+const errBox = document.getElementById('err');
+
+function fail(msg) {
+  errBox.textContent = msg;
+  errBox.style.display = 'grid';
+}
+
+async function main() {
+  // 1. Adapter = le GPU physique, Device = notre connexion logique à ce GPU
+  if (!navigator.gpu) {
+    fail("WebGPU n'est pas disponible dans ce navigateur.\nEssaie Safari 26+ ou Chrome.");
+    return;
+  }
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) { fail('Aucun adapter WebGPU trouvé.'); return; }
+  const device = await adapter.requestDevice();
+  const gpuName = adapter.info ? [adapter.info.vendor, adapter.info.architecture]
+    .filter(Boolean).join(' ') : 'GPU';
+
+  // 2. Le canvas devient une swapchain : on le configure au format natif
+  const ctx = canvas.getContext('webgpu');
+  const format = navigator.gpu.getPreferredCanvasFormat(); // bgra8unorm sur Mac
+  ctx.configure({ device, format, alphaMode: 'opaque' });
+
+  // 3. Compilation du WGSL (le driver le traduit en Metal sur Mac)
+  const module = device.createShaderModule({ code: SHADER });
+  const info = await module.getCompilationInfo();
+  const errors = info.messages.filter(m => m.type === 'error');
+  if (errors.length) {
+    fail('Erreur de compilation WGSL :\n' +
+      errors.map(m => `ligne ${m.lineNum}: ${m.message}`).join('\n'));
+    return;
+  }
+
+  // 4. Pipeline = shaders + format de sortie, figé une fois pour toutes
+  const pipeline = device.createRenderPipeline({
+    layout: 'auto',
+    vertex: { module, entryPoint: 'vmain' },
+    fragment: { module, entryPoint: 'fmain', targets: [{ format }] },
+    primitive: { topology: 'triangle-list' },
+  });
+
+  // 5. Uniforms : un buffer de 16 octets (res.xy, time, pad) + son bind group
+  const ubo = device.createBuffer({
+    size: 16,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+  });
+  const bindGroup = device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [{ binding: 0, resource: { buffer: ubo } }],
+  });
+
+  // Résolution physique = taille CSS x devicePixelRatio (Retina)
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  addEventListener('keydown', e => {
+    if (e.key === 'f') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+
+  // 6. Boucle de rendu : une frame = écrire les uniforms, encoder une passe,
+  //    dessiner 3 sommets, soumettre à la queue du GPU
+  const uniforms = new Float32Array(4);
+  const start = performance.now();
+  let frames = 0, lastFps = start;
+
+  function frame(now) {
+    uniforms[0] = canvas.width;
+    uniforms[1] = canvas.height;
+    uniforms[2] = (now - start) / 1000;
+    device.queue.writeBuffer(ubo, 0, uniforms);
+
+    const enc = device.createCommandEncoder();
+    const pass = enc.beginRenderPass({
+      colorAttachments: [{
+        view: ctx.getCurrentTexture().createView(),
+        loadOp: 'clear',
+        storeOp: 'store',
+        clearValue: { r: 0.04, g: 0.02, b: 0.14, a: 1 },
+      }],
+    });
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, bindGroup);
+    pass.draw(3);
+    pass.end();
+    device.queue.submit([enc.finish()]);
+
+    frames++;
+    if (now - lastFps >= 1000) {
+      const fps = Math.round(frames * 1000 / (now - lastFps));
+      hud.textContent = `Sunset Paradise — ${fps} fps — ${canvas.width}×${canvas.height} — ${gpuName}\nF : plein écran`;
+      frames = 0; lastFps = now;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+main().catch(e => fail(String(e)));
+</script>
+</body>
+</html>
