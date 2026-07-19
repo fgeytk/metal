@@ -1,0 +1,333 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		382DC4588B4A7DC248AB4F63 /* MetalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E378021159B256EA5FFD8A8 /* MetalView.swift */; };
+		3E5CDB811F9B481C91166A26 /* Shader.metal in Sources */ = {isa = PBXBuildFile; fileRef = D437CC31F6997A25832AD2A0 /* Shader.metal */; };
+		438B29DC313E59CA8644F78E /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE524CD45E3F875A3F3A5CB /* Renderer.swift */; };
+		AA62707BD6F49AEC7B228E7E /* MetalTouchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C4D1AC0BC9DA1004D5AC756 /* MetalTouchView.swift */; };
+		B2C9E3FA703C24BC132F5D5D /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 252F37EC3751C71610CF51C7 /* GameViewController.swift */; };
+		FCABB8F95E1670151D443C45 /* SunsetParadiseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F195D508F76B05DB4D83914 /* SunsetParadiseApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0C4D1AC0BC9DA1004D5AC756 /* MetalTouchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalTouchView.swift; sourceTree = "<group>"; };
+		0F195D508F76B05DB4D83914 /* SunsetParadiseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunsetParadiseApp.swift; sourceTree = "<group>"; };
+		252F37EC3751C71610CF51C7 /* GameViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
+		2E378021159B256EA5FFD8A8 /* MetalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalView.swift; sourceTree = "<group>"; };
+		AEE524CD45E3F875A3F3A5CB /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
+		BFA8153C3414949BBF347102 /* SunsetParadise.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SunsetParadise.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D437CC31F6997A25832AD2A0 /* Shader.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shader.metal; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		34766DA460972F9129B53E13 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BFA8153C3414949BBF347102 /* SunsetParadise.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		58F494E59BAABCE49B36385E /* Shaders */ = {
+			isa = PBXGroup;
+			children = (
+				D437CC31F6997A25832AD2A0 /* Shader.metal */,
+			);
+			path = Shaders;
+			sourceTree = "<group>";
+		};
+		97E56655ABE45582961C57C6 = {
+			isa = PBXGroup;
+			children = (
+				9A26D9C7D1B7BAA7DFA054F5 /* SunsetParadise */,
+				34766DA460972F9129B53E13 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9A26D9C7D1B7BAA7DFA054F5 /* SunsetParadise */ = {
+			isa = PBXGroup;
+			children = (
+				58F494E59BAABCE49B36385E /* Shaders */,
+				C73A173147D5196C409E7738 /* Sources */,
+			);
+			path = SunsetParadise;
+			sourceTree = "<group>";
+		};
+		C73A173147D5196C409E7738 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				252F37EC3751C71610CF51C7 /* GameViewController.swift */,
+				0C4D1AC0BC9DA1004D5AC756 /* MetalTouchView.swift */,
+				2E378021159B256EA5FFD8A8 /* MetalView.swift */,
+				AEE524CD45E3F875A3F3A5CB /* Renderer.swift */,
+				0F195D508F76B05DB4D83914 /* SunsetParadiseApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A0FA070856DCDC7E02AFCBE6 /* SunsetParadise */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 55B24AA15FDE17F6C41A06B8 /* Build configuration list for PBXNativeTarget "SunsetParadise" */;
+			buildPhases = (
+				D8322A3EF4B38B6404649091 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SunsetParadise;
+			packageProductDependencies = (
+			);
+			productName = SunsetParadise;
+			productReference = BFA8153C3414949BBF347102 /* SunsetParadise.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B5FBA7CB8A65AD9D0D6939D6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					A0FA070856DCDC7E02AFCBE6 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 145A7D2D2F3BA1DF2C520D39 /* Build configuration list for PBXProject "SunsetParadise" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 97E56655ABE45582961C57C6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 34766DA460972F9129B53E13 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A0FA070856DCDC7E02AFCBE6 /* SunsetParadise */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D8322A3EF4B38B6404649091 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2C9E3FA703C24BC132F5D5D /* GameViewController.swift in Sources */,
+				AA62707BD6F49AEC7B228E7E /* MetalTouchView.swift in Sources */,
+				382DC4588B4A7DC248AB4F63 /* MetalView.swift in Sources */,
+				438B29DC313E59CA8644F78E /* Renderer.swift in Sources */,
+				3E5CDB811F9B481C91166A26 /* Shader.metal in Sources */,
+				FCABB8F95E1670151D443C45 /* SunsetParadiseApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		56D4392A8EC04E52C0EBAA0E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SunsetParadise/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = me.sunsetparadise.ios;
+				PRODUCT_NAME = SunsetParadise;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6EE49D5ADD4A2158E17B347F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A96918C3A7DCF7D26B933594 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SunsetParadise/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = me.sunsetparadise.ios;
+				PRODUCT_NAME = SunsetParadise;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C2A3748A6EE7AAE04D69AB7A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		145A7D2D2F3BA1DF2C520D39 /* Build configuration list for PBXProject "SunsetParadise" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C2A3748A6EE7AAE04D69AB7A /* Debug */,
+				6EE49D5ADD4A2158E17B347F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		55B24AA15FDE17F6C41A06B8 /* Build configuration list for PBXNativeTarget "SunsetParadise" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56D4392A8EC04E52C0EBAA0E /* Debug */,
+				A96918C3A7DCF7D26B933594 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B5FBA7CB8A65AD9D0D6939D6 /* Project object */;
+}

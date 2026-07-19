@@ -1,0 +1,26 @@
+name: SunsetParadise
+options:
+  bundleIdPrefix: me.sunsetparadise
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+targets:
+  SunsetParadise:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: SunsetParadise/Sources
+      - path: SunsetParadise/Shaders
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.sunsetparadise.ios
+        PRODUCT_NAME: SunsetParadise
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: SunsetParadise/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        MTL_FAST_MATH: YES
+        SUPPORTS_MACCATALYST: NO
